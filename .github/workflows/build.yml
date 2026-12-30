@@ -1,0 +1,44 @@
+name: Build ESP32-S3 Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libusb-1.0-0-dev
+
+      - name: Install python deps
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install toml pyyaml requests typing_extensions
+
+      - name: Build
+        run: |
+          ls -la Waveshare-ESP32-S3-Touch-LCD-4.3B.toml
+          python3 make.py esp32 --toml=Waveshare-ESP32-S3-Touch-LCD-4.3B.toml
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-esp32s3-4.3b
+          path: |
+            build-esp32/*.bin
+          if-no-files-found: warn
