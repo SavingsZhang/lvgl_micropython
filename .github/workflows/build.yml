@@ -136,10 +136,17 @@ jobs:
         run: |
           python3 make.py esp32 --toml=Waveshare-ESP32-S3-Touch-LCD-4.3B.toml
 
+      - name: Locate artifacts
+        run: |
+          ls -la
+          find . -maxdepth 3 -name "*.bin" -not -path "./lib/*"
+          find . -maxdepth 3 -type d -name "build*" -not -path "./lib/*"
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
           name: firmware-esp32s3-4.3b
           path: |
-            build-esp32/*.bin
+            **/build*/*.bin
+            **/*.bin
           if-no-files-found: warn
